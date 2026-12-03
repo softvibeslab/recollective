@@ -63,7 +63,7 @@ export default function ProfilePage() {
 
   return (
     <div data-testid="screen-perfil">
-      <div className="top"><h1>Perfil</h1>{me?.admin ? <a href="/admin">Ajustes de voz</a> : null}</div>
+      <div className="top"><h1>Perfil</h1>{me?.admin ? <a href="/admin">Panel de admin</a> : null}</div>
       <div className="row">
         <div className="thumb" style={{ borderRadius: "50%", background: "#ec4899" }} />
         <div className="tx"><b>{me?.user.nombre}</b><span>{me?.user.email}<br />ID: {me?.user.id}</span></div>

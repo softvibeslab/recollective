@@ -14,6 +14,8 @@ export function tempApp(): AppContext {
       SEED_DEMO: "0",
       PUBLIC_URL: "http://localhost:3000",
       DATA_DIR: dataDir,
+      ALLOWED_EMAILS: "agenticosvibes@gmail.com",
+      ADMIN_EMAILS: "agenticosvibes@gmail.com",
       MOCK_HERMES_AUTOREPLY: "0",
       TTS_DAILY_CHAR_CAP: "80",
       TTS_MONTHLY_CREDIT_BUDGET: "200",

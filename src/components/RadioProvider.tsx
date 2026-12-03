@@ -100,7 +100,12 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
     const seen = { id: "" };
     const es = new EventSource("/api/events");
     es.onmessage = (ev) => {
-      const data = JSON.parse(ev.data) as { unread: number; avisos: { id: string; titulo: string; tipo: string }[] };
+      const data = JSON.parse(ev.data) as { logout?: boolean; unread: number; avisos: { id: string; titulo: string; tipo: string }[] };
+      if (data.logout) {
+        es.close();
+        location.href = "/login?error=lista";
+        return;
+      }
       setMe((current) => (current ? { ...current, unread: data.unread } : current));
       const fresh = data.avisos?.[0];
       if (fresh && fresh.id !== seen.id && (fresh.tipo === "episodio_nuevo" || fresh.tipo === "respuesta_lista")) {

@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { DEV_SECRET, isAdminEmail } from "./config";
+import { DEV_SECRET } from "./config";
 import { getApp } from "./app";
 import { signSession, verifySession } from "./sign";
 import type { PublicUser } from "./store";
@@ -44,5 +44,5 @@ export function devBanner() {
 }
 
 export function userIsAdmin(user: PublicUser) {
-  return isAdminEmail(getApp().config, user.email);
+  return getApp().store.emailIsAdmin(user.email);
 }

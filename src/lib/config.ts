@@ -111,10 +111,12 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   };
 }
 
+/** Solo la lista del entorno. Entrar y ser admin se deciden en `emailMayEnter` / `emailIsAdmin` (entorno ∪ base). */
 export function isAllowedEmail(config: AppConfig, email: string): boolean {
   return config.allowedEmails.includes(email.trim().toLowerCase());
 }
 
+/** Solo `ADMIN_EMAILS`. Un admin guardado en la base no aparece aquí. */
 export function isAdminEmail(config: AppConfig, email: string): boolean {
   return config.adminEmails.includes(email.trim().toLowerCase());
 }

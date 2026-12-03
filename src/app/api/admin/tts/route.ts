@@ -1,24 +1,21 @@
 import { createTtsAdapter } from "@/lib/adapters/tts";
 import { getApp } from "@/lib/app";
-import { authed, json } from "@/lib/api";
-import { isAdminEmail } from "@/lib/config";
+import { json, requireAdmin } from "@/lib/api";
 import path from "node:path";
 import { newId } from "@/lib/ids";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const auth = await authed(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
-  if (!isAdminEmail(getApp().config, auth.user.email)) return json({ error: "Solo el admin." }, 403);
   return json(getApp().store.ttsSummary());
 }
 
 export async function PATCH(req: Request) {
-  const auth = await authed(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
-  const { config, store } = getApp();
-  if (!isAdminEmail(config, auth.user.email)) return json({ error: "Solo el admin." }, 403);
+  const { store } = getApp();
   const body = (await req.json()) as Record<string, number>;
   try {
     const settings = store.updateTtsSettings({
@@ -36,10 +33,9 @@ export async function PATCH(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const auth = await authed(req);
+  const auth = await requireAdmin(req);
   if (auth instanceof Response) return auth;
   const { config, store } = getApp();
-  if (!isAdminEmail(config, auth.user.email)) return json({ error: "Solo el admin." }, 403);
   const body = (await req.json()) as { text?: string; voice?: "host" | "cohost"; agregar_al_guion?: boolean };
   const made = await store.consumeTts(
     auth.user.id,

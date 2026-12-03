@@ -254,4 +254,23 @@ CREATE TABLE IF NOT EXISTS tts_usage (
   proposito TEXT,
   estado TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS allowed_emails (
+  email TEXT PRIMARY KEY,
+  admin INTEGER NOT NULL DEFAULT 0,
+  nota TEXT NOT NULL DEFAULT '',
+  creado_en TEXT NOT NULL,
+  creado_por TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS access_audit (
+  id TEXT PRIMARY KEY,
+  accion TEXT NOT NULL,
+  email TEXT NOT NULL,
+  actor TEXT NOT NULL,
+  detalle TEXT NOT NULL DEFAULT '',
+  creado_en TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS access_audit_creado ON access_audit (creado_en);
 `;

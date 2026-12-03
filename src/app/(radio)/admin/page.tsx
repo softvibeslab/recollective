@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AccessPanel } from "@/components/AccessPanel";
 import { useRadio } from "@/components/RadioProvider";
 
 type Summary = {
@@ -32,10 +33,8 @@ export default function AdminPage() {
   }
   useEffect(() => { void load(); }, []);
 
-  if (me && !me.admin) return <p>Esta vista es solo para la cuenta administradora.</p>;
-  if (!data) return <p className="muted">Cargando presupuesto…</p>;
-  const dayPct = Math.min(100, (data.hoy / Math.max(1, data.settings.daily_char_cap)) * 100);
-  const monthPct = Math.min(100, (data.mes / Math.max(1, data.settings.monthly_credit_budget)) * 100);
+  if (!me) return <p className="muted">Cargando…</p>;
+  if (!me.admin) return <p>Esta vista es solo para la cuenta administradora.</p>;
 
   async function save(partial: Partial<Summary["settings"]>) {
     await fetch("/api/admin/tts", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data!.settings, ...partial }) });
@@ -44,7 +43,31 @@ export default function AdminPage() {
 
   return (
     <div data-testid="screen-admin">
-      <h1>Presupuesto de voz</h1>
+      <h1>Admin</h1>
+      <AccessPanel />
+      <hr className="sep" />
+      <h2>Presupuesto de voz</h2>
+      {!data ? <p className="muted">Cargando presupuesto…</p> : null}
+      {data ? <VoiceBudget data={data} text={text} setText={setText} message={message} save={save} load={load} setMessage={setMessage} /> : null}
+    </div>
+  );
+}
+
+function VoiceBudget({
+  data, text, setText, message, save, load, setMessage,
+}: {
+  data: Summary;
+  text: string;
+  setText: (value: string) => void;
+  message: string;
+  save: (partial: Partial<Summary["settings"]>) => Promise<void>;
+  load: () => Promise<void>;
+  setMessage: (value: string) => void;
+}) {
+  const dayPct = Math.min(100, (data.hoy / Math.max(1, data.settings.daily_char_cap)) * 100);
+  const monthPct = Math.min(100, (data.mes / Math.max(1, data.settings.monthly_credit_budget)) * 100);
+  return (
+    <div>
       <p className="muted">ElevenLabs {data.voces.model}. Host {data.voces.host}. Co-host {data.voces.cohost}. Velocidad {data.voces.speed}× con ffmpeg atempo. Si ElevenLabs falla, el respaldo es edge-tts ({data.voces.edge_host} / {data.voces.edge_cohost}). Proveedor activo: {data.voces.proveedor}. El tope cuenta caracteres, un proxy de los créditos.</p>
       <div className="card">
         <b>Hoy</b>
