@@ -1,0 +1,29 @@
+{
+  "name": "radio-agenticos",
+  "version": "1.1.0",
+  "private": true,
+  "description": "PWA privada de Radio AgenticOS: biblioteca, estación en vivo y reconocimiento.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "publish-episode": "node scripts/publish-episode.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.6",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@types/web-push": "^3.6.4",
+    "puppeteer-core": "^24.15.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

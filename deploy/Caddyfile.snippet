@@ -1,0 +1,16 @@
+# Bloque nuevo para radio.softvibes.cloud.
+# No sustituye el Caddyfile completo. Pégalo junto a los sitios que ya existen
+# y recarga Caddy solo cuando Roger lo apruebe.
+# El contenedor publica únicamente en 127.0.0.1:3010.
+
+radio.softvibes.cloud {
+	encode gzip
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:3010
+}
