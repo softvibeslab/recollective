@@ -1,0 +1,120 @@
+# Bloque nuevo para radio.softvibes.cloud.
+# No sustituye el Caddyfile del VPS: pégalo junto a los sitios que ya sirven.
+# El contenedor sigue escuchando en 3000. Docker lo publica en 127.0.0.1:3333
+# (RADIO_HOST_PORT, por defecto 3333). Si cambias ese valor, cambia también
+# cada reverse_proxy de este bloque.
+#
+# El candado HTTP Basic está activo. El usuario y el hash NO van en este
+# archivo: salen de {$RADIO_BASIC_USER} y {$RADIO_BASIC_HASH}, en el entorno
+# del proceso Caddy. Genera el hash en el VPS con `caddy hash-password` y
+# guárdalo en /etc/caddy/radio.env (chmod 600). El procedimiento, la prueba
+# del 401 y la razón de cada excepción están en DEPLOY.md.
+#
+# Caddy 2.11 avisa que la directiva nueva se llama basic_auth. Este bloque
+# usa basicauth, que sigue siendo válido y es el nombre que entienden los
+# binarios anteriores. El aviso no impide validar ni recargar.
+
+radio.softvibes.cloud {
+	# El orden importa. El primer header se escribe antes del candado, así el
+	# 401 también lleva noindex y los de seguridad. El segundo se aplaza y
+	# pisa lo que responda Next.js. No muevas -Server al primer bloque: borrar
+	# un encabezado aplaza el bloque entero y el 401 se queda sin ellos.
+	route {
+		header {
+			X-Robots-Tag "noindex, nofollow"
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			Content-Security-Policy "frame-ancestors 'none'"
+			X-Frame-Options "DENY"
+		}
+		header {
+			defer
+			X-Robots-Tag "noindex, nofollow"
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "no-referrer"
+			Content-Security-Policy "frame-ancestors 'none'"
+			X-Frame-Options "DENY"
+			-Server
+		}
+
+		# Vuelta de Google. Solo GET y solo estas dos rutas. El state va firmado
+		# y la cuenta tiene que estar en ALLOWED_EMAILS.
+		@oauth {
+			method GET
+			path /api/auth/callback /api/youtube/callback
+		}
+
+		# Salud del proceso. GET y HEAD. El cuerpo no lleva secretos.
+		@salud {
+			method GET HEAD
+			path /api/health
+		}
+
+		# Los pide el navegador sin el encabezado Authorization al instalar
+		# la PWA o al actualizar el service worker.
+		@pwa {
+			method GET HEAD
+			path /manifest.webmanifest /sw.js /icons/icon-192.png /icons/icon-512.png
+		}
+
+		# Hermes y el productor llaman con Bearer, sin la contraseña de Caddy.
+		# GET responde 405 y DELETE 204; no devuelven datos.
+		@mcp {
+			method GET POST DELETE
+			path /mcp /api/mcp
+		}
+
+		# Mismo token que /mcp, para un cliente que no habla JSON-RPC.
+		@webhook {
+			method POST
+			path /api/webhook
+		}
+
+		# PUT del MP3. El id es upl_ más 12 caracteres (newId en src/lib/ids.ts).
+		# El token de un solo uso va en la query y lo revisa la app.
+		@subida {
+			method PUT
+			path_regexp "^/api/uploads/upl_[A-Za-z0-9_-]{12}$"
+		}
+
+		# clip_url que recibe Hermes. Sin firma válida la app responde 401.
+		@clip {
+			method GET HEAD
+			path /api/media/signed
+		}
+
+		handle @oauth {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @salud {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @pwa {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @mcp {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @webhook {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @subida {
+			reverse_proxy 127.0.0.1:3333
+		}
+		handle @clip {
+			reverse_proxy 127.0.0.1:3333
+		}
+
+		# Todo lo demás pide usuario y contraseña antes de llegar a Next.js.
+		# /login, /api/auth/google, /api/push/subscribe y el resto de la API
+		# de la sesión se quedan en este bloque a propósito.
+		handle {
+			basicauth {
+				{$RADIO_BASIC_USER} {$RADIO_BASIC_HASH}
+			}
+			reverse_proxy 127.0.0.1:3333
+		}
+	}
+}
