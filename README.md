@@ -2,7 +2,7 @@
 
 PWA privada, pensada para el celular, en la línea de Spotify / YouTube Music / Shazam. Roger entra con Google (o en modo demo), vincula AgenticOS con un token que se puede revocar, oye los podcasts de las 8 AM, 3 PM y 7 PM (hora de Cancún) y puede prender la estación. La estación alterna voz de Hermes y canciones **solo** en el reproductor embebido de YouTube. «¿Qué suena?» graba unos segundos, identifica y deja el análisis en un trabajo que Hermes recoge: la webapp no guarda credenciales de Hermes.
 
-La interfaz está en español de México. Nada de esto se despliega solo. El dominio previsto es `radio.softvibes.cloud`. Los pasos del VPS están en [DEPLOY.md](DEPLOY.md) y cada uno pide un OK aparte.
+La interfaz está en español de México. Nada de esto se despliega solo. El dominio previsto es `radio.softvibes.cloud`. En el VPS el proceso sigue en el puerto 3000 del contenedor y Docker lo publica solo en `127.0.0.1:3333` (`RADIO_HOST_PORT`). El 3000 del host lo usa mirofish. Caddy pone delante un candado HTTP Basic, además del login de Google. Los pasos, las variables y la prueba del candado están en [DEPLOY.md](DEPLOY.md). La arquitectura está en [docs/arquitectura.md](docs/arquitectura.md).
 
 ## Correr en local, sin llaves
 

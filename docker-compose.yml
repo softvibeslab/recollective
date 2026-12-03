@@ -4,7 +4,10 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "127.0.0.1:3010:3000"
+      # El contenedor escucha en 3000. En el host solo se publica en localhost:
+      # el 3000 del host lo usa mirofish.
+      # Caddy debe apuntar al mismo puerto (deploy/Caddyfile.snippet).
+      - "127.0.0.1:${RADIO_HOST_PORT:-3333}:3000"
     volumes:
       - radio_data:/data
     healthcheck:
