@@ -1,7 +1,9 @@
 "use client";
 
+import { Wordmark } from "@/components/BrandMark";
+import { IconBell, IconPlay } from "@/components/Icons";
 import { useRadio } from "@/components/RadioProvider";
-import { cancunParts, formatClock, formatDuration, greetingForHour, SHOW_LABEL, SLOT_LABEL } from "@/lib/format";
+import { cancunParts, formatClock, formatDuration, greetingForHour, SLOT_LABEL } from "@/lib/format";
 import type { Episode } from "@/lib/public-types";
 
 function pick(episodes: Episode[]) {
@@ -19,9 +21,12 @@ export default function HomePage() {
   return (
     <div data-testid="screen-inicio">
       <div className="top">
-        <h1>{me ? `${greetingForHour(now.hour)}, ${me.user.nombre.split(" ")[0]}` : "Radio"}</h1>
+        <div>
+          <Wordmark size={26} />
+          <h1 style={{ fontSize: 18, marginTop: 6 }}>{me ? `${greetingForHour(now.hour)}, ${me.user.nombre.split(" ")[0]}` : "Radio"}</h1>
+        </div>
         <a className="icon-btn" href="/notificaciones" aria-label="Avisos" data-testid="bell">
-          🔔{me?.unread ? <i className="badge">{me.unread}</i> : null}
+          <IconBell />{me?.unread ? <i className="badge">{me.unread}</i> : null}
         </a>
       </div>
       {me?.devSecret ? <div className="banner">Modo local. Cambia APP_SECRET antes de salir a internet.</div> : null}
@@ -35,7 +40,7 @@ export default function HomePage() {
           <div className="ctl">
             <button type="button" onClick={() => radio.skip(-15)}>↺15</button>
             <button className="play" type="button" data-testid="hero-play" onClick={() => (radio.episode?.id === featured.id ? radio.toggle() : radio.playEpisode(featured))}>
-              {radio.playing && radio.episode?.id === featured.id ? "⏸" : "▶"}
+              {radio.playing && radio.episode?.id === featured.id ? "⏸" : <IconPlay />}
             </button>
             <button type="button" onClick={() => radio.skip(30)}>↻30</button>
           </div>
@@ -47,10 +52,10 @@ export default function HomePage() {
       {slots.map((slot) => {
         const ep = episodes.find((item) => item.slot === slot && item.fecha_programa === now.fecha);
         return (
-          <a className="row" key={slot} href={ep ? `/biblioteca/${ep.id}` : "/biblioteca"}>
+          <a className="row" key={slot} href={ep ? `/biblioteca/${ep.id}` : "/podcasts"}>
             <div className={`thumb cover ${slot}`} />
             <div className="tx">
-              <b>{ep?.show_slug && ep.show_slug in SHOW_LABEL ? SHOW_LABEL[ep.show_slug as keyof typeof SHOW_LABEL] : SLOT_LABEL[slot]}</b>
+              <b className="wrap">{ep?.titulo || SLOT_LABEL[slot]}</b>
               <span>{!ep ? "Aún no sale" : ep.escuchado ? "Escuchado" : "Listo para oír"}</span>
             </div>
           </a>

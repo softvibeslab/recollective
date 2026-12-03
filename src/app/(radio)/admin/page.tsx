@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AccessPanel } from "@/components/AccessPanel";
+import { Wordmark } from "@/components/BrandMark";
 import { useRadio } from "@/components/RadioProvider";
 
 type Summary = {
@@ -43,7 +44,8 @@ export default function AdminPage() {
 
   return (
     <div data-testid="screen-admin">
-      <h1>Admin</h1>
+      <Wordmark size={26} />
+      <h1 style={{ marginTop: 10 }}>Admin</h1>
       <AccessPanel />
       <hr className="sep" />
       <h2>Presupuesto de voz</h2>

@@ -7,9 +7,9 @@ import { probeMp3 } from "./probe";
 import type { Store } from "./store";
 
 const SHOWS = [
-  { show: "buenos-dias", slot: "manana", titulo: "Buenos días · 8 AM", hz: 440, seconds: 16, resumen: "Agenda ficticia, agentes en verde y el tono de la mañana." },
-  { show: "tarde", slot: "tarde", titulo: "Reporte de las 3 PM", hz: 523, seconds: 18, resumen: "Agentes, VPS y un deep-dive de demostración." },
-  { show: "cierre", slot: "noche", titulo: "Cierre del día · 7 PM", hz: 349, seconds: 14, resumen: "Lo que quedó abierto y lo que puede esperar a mañana." },
+  { show: "buenos-dias", slot: "manana", titulo: "Demo · Buenos días · 8 AM", hz: 440, seconds: 16, resumen: "Episodio de demostración. Agenda ficticia y el tono de la mañana." },
+  { show: "tarde", slot: "tarde", titulo: "Demo · Reporte de las 3 PM", hz: 523, seconds: 18, resumen: "Episodio de demostración. Agentes, VPS y un deep-dive de ejemplo." },
+  { show: "cierre", slot: "noche", titulo: "Demo · Cierre del día · 7 PM", hz: 349, seconds: 14, resumen: "Episodio de demostración. Lo que quedó abierto y lo que puede esperar." },
 ] as const;
 
 export function seedDemoUser(store: Store, userId: string) {
@@ -78,7 +78,7 @@ export function seedDemoUser(store: Store, userId: string) {
         transcripcion: scriptFor(show.show, day),
         idempotency_key: `seed-${day}-${show.show}`,
         estado: "publicado",
-        origen: "programa",
+        origen: "demo",
         nombre_archivo: `${day}_${show.show}.mp3`,
         fecha_programa: day,
         show_slug: show.show,

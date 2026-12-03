@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { MarkdownView } from "@/components/MarkdownView";
 import { useRadio } from "@/components/RadioProvider";
-import { formatDuration } from "@/lib/format";
+import { formatDayLabel, formatDuration, SLOT_LABEL } from "@/lib/format";
 import type { Episode } from "@/lib/public-types";
 
 const RATES = [1, 1.25, 1.5, 1.75, 2];
@@ -27,8 +27,15 @@ export default function EpisodePage() {
 
   return (
     <div data-testid="screen-episodio">
-      <a className="muted" href="/biblioteca">← Biblioteca</a>
-      <div className={`cover ${episode.slot}`} style={{ marginTop: 12 }}>{episode.titulo}</div>
+      <a className="muted" href="/podcasts">← Podcasts</a>
+      <div className={`cover ${episode.slot}`} style={{ marginTop: 12 }}>{SLOT_LABEL[episode.slot]}</div>
+      <div className="title">{episode.titulo}</div>
+      <div className="chips" style={{ marginTop: 8 }}>
+        {episode.origen === "demo" ? <span className="tag demo">Demo</span> : null}
+        <span className="tag">{SLOT_LABEL[episode.slot]}</span>
+        {episode.fecha_programa ? <span className="tag">{formatDayLabel(episode.fecha_programa)}</span> : null}
+        <span className="tag">{formatDuration(episode.duracion_s)}</span>
+      </div>
       <p className="muted">{episode.resumen}</p>
       <div className="ctl">
         <button className="play" type="button" onClick={() => (active ? radio.toggle() : radio.playEpisode(episode))}>{active && radio.playing ? "⏸" : "▶"}</button>

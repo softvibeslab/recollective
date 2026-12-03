@@ -203,7 +203,7 @@ function Recognize() {
           )}
           <div className="prog"><i style={{ width: `${Math.min(90, 20 + waited)}%` }} /></div>
           <p className="muted">Generando respuesta de audio…</p>
-          <div className="fact"><b style={{ color: "#fbbf24" }}>Dato mientras esperas</b><br />{fact}</div>
+          <div className="fact"><b style={{ color: "#82E596" }}>Dato mientras esperas</b><br />{fact}</div>
           {waited > 120 && !job.respuesta ? <p className="muted">Va tardando más de 2 minutos. En cuanto haya texto, lo verás aquí sin bloquear el siguiente paso.</p> : null}
         </div>
       ) : null}

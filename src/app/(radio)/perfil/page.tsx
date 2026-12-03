@@ -65,7 +65,7 @@ export default function ProfilePage() {
     <div data-testid="screen-perfil">
       <div className="top"><h1>Perfil</h1>{me?.admin ? <a href="/admin">Panel de admin</a> : null}</div>
       <div className="row">
-        <div className="thumb" style={{ borderRadius: "50%", background: "#ec4899" }} />
+        <div className="thumb" style={{ borderRadius: "50%", background: "#0E3B2A", border: "1px solid rgba(195,247,230,0.16)" }} />
         <div className="tx"><b>{me?.user.nombre}</b><span>{me?.user.email}<br />ID: {me?.user.id}</span></div>
       </div>
       <h2>Vínculo con AgenticOS</h2>

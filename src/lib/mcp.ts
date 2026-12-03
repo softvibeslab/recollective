@@ -1,3 +1,4 @@
+import { publishPodcast } from "./ingest";
 import type { Store } from "./store";
 import { ToolError } from "./store";
 import type { Scope } from "./store";
@@ -30,7 +31,7 @@ const TOOLS: {
   {
     name: "publicar_episodio",
     scope: "publicar",
-    description: "Publica un episodio ya subido. Acepta el guion en markdown (guion_md). Shows: buenos-dias, tarde, cierre. Slots: manana, tarde, noche, escuchas. Audio esperado: MP3 44.1 kHz, 128 kbps CBR, estéreo, solo voz.",
+    description: "Publica un podcast de mañana, tarde o noche. El audio es upload_id (después de solicitar_subida_audio) o audio_url (https, se guarda en el volumen). Acepta guion_md o transcripcion. Shows: buenos-dias, tarde, cierre. Slots: manana, tarde, noche, escuchas.",
     inputSchema: objectSchema({
       idempotency_key: { type: "string" },
       slot: { type: "string" },
@@ -38,14 +39,15 @@ const TOOLS: {
       fecha: { type: "string", description: "YYYY-MM-DD" },
       titulo: { type: "string" },
       resumen: { type: "string" },
-      upload_id: { type: "string" },
+      upload_id: { type: "string", description: "Una de las dos fuentes: upload_id o audio_url." },
+      audio_url: { type: "string", description: "URL http(s) pública del MP3. No uses la red privada del VPS." },
       duracion_s: { type: "number" },
       capitulos: { type: "array" },
       transcripcion: { type: "string" },
       guion_md: { type: "string", description: "Guion o notas del programa en Markdown." },
       nombre_archivo: { type: "string" },
       canciones_recomendadas: { type: "array" },
-    }, ["titulo", "upload_id"]),
+    }, ["titulo"]),
   },
   {
     name: "publicar_playlist",
@@ -215,7 +217,7 @@ async function executeTool(store: Store, userId: string, name: string, args: Rec
         proposito: "episodio",
       });
     case "publicar_episodio":
-      return store.publishEpisode(userId, {
+      return publishPodcast(store, userId, {
         idempotency_key: str(args.idempotency_key),
         slot: str(args.slot) as Slot | undefined,
         show: str(args.show) as ShowSlug | undefined,
@@ -223,6 +225,7 @@ async function executeTool(store: Store, userId: string, name: string, args: Rec
         titulo: str(args.titulo) || "Episodio",
         resumen: str(args.resumen),
         upload_id: str(args.upload_id),
+        audio_url: str(args.audio_url),
         duracion_s: num(args.duracion_s),
         capitulos: Array.isArray(args.capitulos) ? (args.capitulos as { titulo: string; inicio_s: number }[]) : [],
         transcripcion: str(args.transcripcion),
