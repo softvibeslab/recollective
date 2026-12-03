@@ -330,6 +330,14 @@ Al quitar un correo se borran sus filas de `sessions`. La cookie firma un id que
 
 Las mutaciones pasan por `authed`: cookie de sesión y el mismo chequeo de `Origin` que el resto de la API (`PUBLIC_URL`, o localhost). La cookie es `SameSite=Lax`. No se suma un token CSRF aparte.
 
+## Podcasts
+
+`/podcasts` lista los programas por fecha y franja (mañana, tarde, noche) y los pone en el reproductor que ya usa la estación. El contrato para que `radio-escucha` publique, con `curl` y las variables `RADIO_MCP_TOKEN` y `RADIO_MCP_URL`, está en [docs/podcasts.md](docs/podcasts.md).
+
+No hay variables nuevas. El audio llega por el Bearer que ya existe: `POST /mcp` o `POST /api/webhook` (ya exentos del candado) con `publicar_episodio` y `audio_url` o `upload_id`. `POST /api/ingest/episode` es la misma operación y **se queda detrás del basic auth**. No se modificó `deploy/Caddyfile.snippet`. Si más adelante Hermes tiene que pegarle a `/api/ingest/episode` sin la contraseña de Caddy, hay que agregar esa excepción a propósito. Hoy no hace falta.
+
+Los MP3 se guardan en el volumen (`/data`). La base no cambia de esquema. `SEED_DEMO=1` sigue siendo solo para local: crea los tres programas marcados como demo.
+
 ## Actualizar
 
 Desde el directorio del compose, con el `.env` que ya está. No lo regeneres encima del que tiene los secretos.

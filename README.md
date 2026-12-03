@@ -14,12 +14,12 @@ npm run dev
 
 Abre http://localhost:3000 y entra con `agenticosvibes@gmail.com`. El modo demo (`AUTH_MODE=mock`, `SEED_DEMO=1`) crea episodios de ejemplo, un guion de la tarde y una playlist. YouTube, el identificador de canciones y la voz usan adaptadores simulados. Si defines las llaves y cambias el modo, entran los adaptadores reales sin tocar el resto.
 
-`npm test` cubre el orquestador del guion, las herramientas MCP (incluida la publicación con el markdown), el tope de caracteres de la voz y la lista de correos (entorno ∪ base, CRUD y cierre de sesión).
+`npm test` cubre el orquestador del guion, las herramientas MCP (incluida la publicación con el markdown), el tope de caracteres de la voz, la lista de correos y la ingesta de podcasts.
 
 ## Qué se ve
 
 - Inicio, con saludo, episodio de ahora y lo que falta por oír.
-- Biblioteca por mañana, tarde, noche y escuchas. Punto en lo no escuchado. Al 90% o con el botón, queda escuchado. La posición se guarda cada 10 segundos.
+- Podcasts por fecha y franja (mañana, tarde, noche), en el mismo reproductor de la estación. La biblioteca sigue para buscar. Con `SEED_DEMO=1` los tres programas de ejemplo se titulan «Demo ·». El contrato para publicarlos está en [docs/podcasts.md](docs/podcasts.md).
 - Notas del programa: el `.md` que manda el productor.
 - Estación en vivo: estados `idle`, `playing_hermes`, `transitioning`, `playing_youtube`, `paused`, `waiting_more`, `insert_response`. Crossfade solo de volúmenes. Si YouTube no arranca, hay que tocar. Si se bloquea la pantalla en una canción, se pausa y no se adelanta el guion. «Modo solo voz» salta las canciones a propósito.
 - ¿Qué suena?: consentimiento, micrófono (o un clip demo), datos mientras esperas, respuesta y siguiente paso.

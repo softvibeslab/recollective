@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import { Isotipo, Wordmark } from "@/components/BrandMark";
 
 function LoginForm() {
   const params = useSearchParams();
@@ -32,9 +33,12 @@ function LoginForm() {
   return (
     <div className="login">
       <form className="box" onSubmit={enter}>
-        <div className="eyebrow" style={{ letterSpacing: "0.14em", color: "#c4b5fd", fontWeight: 800, fontSize: 13 }}>RADIO AGENTICOS</div>
-        <h1 style={{ fontSize: 40, lineHeight: 1.05, margin: "8px 0 8px" }}>Tu estación, en el celular.</h1>
-        <p className="muted">Podcasts de las 8 AM, 3 PM y 7 PM, hora de Cancún. La cuenta es privada.</p>
+        <Isotipo size={72} />
+        <div style={{ marginTop: 16 }}><Wordmark size={42} /></div>
+        <p className="byline">by Softvibes</p>
+        <p className="eyebrow" style={{ marginTop: 18 }}>Radio</p>
+        <h1 style={{ fontSize: 40, lineHeight: 0.95, letterSpacing: "-0.045em", margin: "8px 0 8px" }}>Menos prompts, más sistemas.</h1>
+        <p className="muted">Tres podcasts al día, a las 8 AM, 3 PM y 7 PM, hora de Cancún. La cuenta es privada.</p>
         {error === "lista" ? <div className="banner">Esa cuenta de Google no está en la lista.</div> : null}
         {error === "google" ? <div className="banner">Google no está configurado o rechazó el acceso.</div> : null}
         <label className="field">Correo</label>

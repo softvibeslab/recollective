@@ -238,6 +238,14 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
     return dest;
   }
 
+  function episodeByIdempotency(userId: string, idem: string) {
+    if (!idem) return null;
+    const existing = db.prepare("SELECT * FROM episodes WHERE user_id = ? AND idempotency_key = ?").get(userId, idem);
+    if (!existing) return null;
+    const episode = mapEpisode(row(existing), null);
+    return { episode, ya_existia: true as const, advertencias: [] as string[], notificados: 0, url_en_app: episodeUrl(episode.id) };
+  }
+
   function publishEpisode(userId: string, input: PublishEpisodeInput) {
     const slot = resolveSlot(input);
     const idem = input.idempotency_key || (input.fecha && input.show ? `${input.fecha}_${input.show}` : newId("idem"));
@@ -1220,6 +1228,7 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
     requestUpload,
     completeUpload,
     publishEpisode,
+    episodeByIdempotency,
     listEpisodes,
     getEpisode,
     episodeFile,
@@ -1283,7 +1292,7 @@ export type Store = ReturnType<typeof createStore>;
 
 type TrackInput = { titulo?: string; artista?: string; video_id?: string; duracion_s?: number };
 
-type PublishEpisodeInput = {
+export type PublishEpisodeInput = {
   idempotency_key?: string;
   slot?: Slot;
   show?: ShowSlug;

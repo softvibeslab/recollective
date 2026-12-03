@@ -1,5 +1,6 @@
 "use client";
 
+import { Isotipo, Wordmark } from "@/components/BrandMark";
 import { useRadio } from "@/components/RadioProvider";
 import { formatDuration } from "@/lib/format";
 import { playbackView } from "@/lib/orchestrator";
@@ -15,10 +16,10 @@ export default function LivePage() {
   return (
     <div data-testid="screen-envivo">
       <div className="top">
-        <h1>Radio AgenticOS</h1>
+        <Wordmark size={26} />
         <span className="pill on">{radio.stationOn ? "EN VIVO" : "LISTA"}</span>
       </div>
-      <div className={radio.stationOn ? "live-mark pulse" : "live-mark"}>📻</div>
+      <div className={radio.stationOn ? "live-mark pulse" : "live-mark"}><Isotipo size={88} /></div>
       <div style={{ textAlign: "center" }}>
         <b>{view.now?.title || "La estación está en silencio"}</b>
         <div className="meta">{view.next ? `Sigue: ${view.next.title}` : "Sigue el guion de la tarde"}</div>

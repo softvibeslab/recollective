@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import type { GuionItem } from "@/lib/guion";
 import { createStation, playbackView, reduceStation, type StationEvent, type StationSnapshot } from "@/lib/orchestrator";
 import type { Episode, Me } from "@/lib/public-types";
+import { Isotipo } from "./BrandMark";
+import { IconHome, IconLive, IconPlay, IconPodcast, IconProfile } from "./Icons";
 import { YouTubeDock, type YtControls } from "./YouTubeDock";
 
 type Api = {
@@ -297,10 +299,10 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
   const view = playbackView(station);
   const showYt = stationOn && view.youtubeVisible;
   const nav = [
-    ["/", "Inicio"],
-    ["/biblioteca", "Biblioteca"],
-    ["/en-vivo", "En vivo"],
-    ["/perfil", "Perfil"],
+    ["/", "Inicio", IconHome],
+    ["/podcasts", "Podcasts", IconPodcast],
+    ["/en-vivo", "En vivo", IconLive],
+    ["/perfil", "Perfil", IconProfile],
   ] as const;
 
   const api: Api = {
@@ -328,19 +330,19 @@ export function RadioProvider({ children }: { children: React.ReactNode }) {
             />
           ) : null}
           <div className="mini">
-            <div className={`thumb ${episode?.slot || "tarde"}`} style={{ width: 36, height: 36, borderRadius: 8, background: "linear-gradient(135deg,#7c3aed,#ec4899)" }} />
+            <Isotipo size={36} />
             <div className="tx">
               <b>{stationOn ? view.now?.title || "Estación" : episode?.titulo || "Nada sonando"}</b>
               <span>{stationOn ? "En vivo" : episode ? (playing ? "Reproduciendo" : "En pausa") : "Elige un episodio"}</span>
             </div>
             <button className="play" type="button" onClick={toggle} aria-label={playing ? "Pausar" : "Reproducir"}>
-              {stationOn ? (station.state === "paused" ? "▶" : "⏸") : playing ? "⏸" : "▶"}
+              {stationOn ? (station.state === "paused" ? <IconPlay /> : "⏸") : playing ? "⏸" : <IconPlay />}
             </button>
           </div>
           <nav className="tabs">
-            {nav.map(([href, label]) => (
-              <a key={href} href={href} className={path === href ? "on" : ""} data-testid={`nav-${label.toLowerCase().replace(" ", "")}`}>
-                <span>{label === "Inicio" ? "⌂" : label === "Biblioteca" ? "♫" : label === "En vivo" ? "◉" : "☺"}</span>
+            {nav.map(([href, label, Icon]) => (
+              <a key={href} href={href} className={path === href || (href === "/podcasts" && path.startsWith("/biblioteca")) ? "on" : ""} data-testid={`nav-${label.toLowerCase().replace(" ", "")}`}>
+                <Icon />
                 {label}
               </a>
             ))}
