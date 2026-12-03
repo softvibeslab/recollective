@@ -1,5 +1,4 @@
 import { getApp } from "./app";
-import { isAdminEmail } from "./config";
 import { MIC_VERSION } from "./consent";
 import { assertBrowserOrigin, readUser } from "./session";
 import type { PublicUser } from "./store";
@@ -19,6 +18,13 @@ export async function authed(req: Request): Promise<{ user: PublicUser } | Respo
   return { user };
 }
 
+export async function requireAdmin(req: Request): Promise<{ user: PublicUser } | Response> {
+  const auth = await authed(req);
+  if (auth instanceof Response) return auth;
+  if (!getApp().store.emailIsAdmin(auth.user.email)) return json({ error: "Solo el admin." }, 403);
+  return auth;
+}
+
 export function mePayload(user: PublicUser) {
   const { store, config } = getApp();
   const yt = store.getYoutube(user.id);
@@ -32,7 +38,7 @@ export function mePayload(user: PublicUser) {
       push_enabled: user.push_enabled,
     },
     unread: store.unreadCount(user.id),
-    admin: isAdminEmail(config, user.email),
+    admin: store.emailIsAdmin(user.email),
     demo: config.seedDemo,
     devSecret: config.appSecret === "dev-only-change-me",
     youtube: yt

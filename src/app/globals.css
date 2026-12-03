@@ -74,8 +74,11 @@ button { cursor: pointer; }
 .tl { display: flex; flex-direction: column; gap: 6px; }
 .tl .i { display: flex; gap: 8px; align-items: center; background: var(--panel); border-radius: 10px; padding: 8px; font-size: 13px; }
 .tl .i.now { outline: 1px solid var(--brand); background: #2a2144; }
-.tag { font-size: 10px; font-weight: 800; border-radius: 99px; padding: 2px 6px; color: white; }
+.tag { font-size: 10px; font-weight: 800; border-radius: 99px; padding: 2px 6px; color: white; background: #3b3b4a; }
 .tag.h { background: #d97706; } .tag.s { background: #ec4899; } .tag.j { background: #2563eb; } .tag.r { background: #059669; }
+.tag.adm { background: #7c3aed; }
+.tag.env { background: #3b3b4a; color: #d6d6e0; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 .fact { background: #221c12; border-left: 3px solid var(--warn); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #f3e7c5; }
 .token { font-family: ui-monospace, monospace; font-size: 12px; background: #111118; padding: 10px; border-radius: 10px; word-break: break-all; }
 .banner { background: #3b2a12; color: #fcd34d; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }

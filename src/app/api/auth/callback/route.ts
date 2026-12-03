@@ -1,5 +1,4 @@
 import { getApp } from "@/lib/app";
-import { isAllowedEmail } from "@/lib/config";
 import { exchangeCode, googleProfile, readState } from "@/lib/oauth";
 import { displayNameFor, seedDemoUser } from "@/lib/seed";
 import { setSessionCookie } from "@/lib/session";
@@ -15,7 +14,7 @@ export async function GET(req: Request) {
     const token = await exchangeCode(config, url.searchParams.get("code") || "", `${config.publicUrl}/api/auth/callback`);
     const profile = await googleProfile(token.access_token);
     const email = (profile.email || "").toLowerCase();
-    if (!email || !isAllowedEmail(config, email)) {
+    if (!email || !store.emailMayEnter(email)) {
       return Response.redirect(new URL("/login?error=lista", config.publicUrl));
     }
     const user = store.upsertUser(email, profile.name || displayNameFor(email));

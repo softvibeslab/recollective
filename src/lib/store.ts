@@ -1,6 +1,16 @@
 import { copyFileSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import {
+  addAllowedEmail,
+  dropSessions,
+  emailIsAdmin as emailIsAdminRow,
+  emailMayEnter as emailMayEnterRow,
+  listAccess as listAccessRows,
+  removeAllowedEmail,
+  seedAccessList,
+  updateAllowedEmail,
+} from "./access";
 import type { AppConfig } from "./config";
 import { cancunParts, monthStartIso, type ShowSlug, type Slot } from "./format";
 import { validateGuion, type Guion } from "./guion";
@@ -43,6 +53,7 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
   for (const dir of [config.dataDir, audioDir, uploadDir, clipDir]) mkdirSync(dir, { recursive: true });
 
   ensureTtsRow();
+  seedAccessList(db, config);
 
   function ensureTtsRow() {
     const existing = db.prepare("SELECT id FROM tts_settings WHERE id = 1").get();
@@ -91,7 +102,13 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
       db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
       return null;
     }
-    return userById(String(data.user_id));
+    const user = userById(String(data.user_id));
+    if (!user) return null;
+    if (!emailMayEnterRow(db, config, user.email)) {
+      dropSessions(db, user.email);
+      return null;
+    }
+    return user;
   }
 
   function deleteSession(sessionId: string) {
@@ -154,6 +171,7 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
     db.prepare("UPDATE agent_links SET ultimo_uso = ? WHERE id = ?").run(nowIso(), String(link.id));
     const user = userById(String(link.user_id));
     if (!user) return null;
+    if (!emailMayEnterRow(db, config, user.email)) return null;
     return { user, scopes: JSON.parse(String(link.scopes)) as Scope[], linkId: String(link.id) };
   }
 
@@ -1252,6 +1270,12 @@ export function createStore(db: DatabaseSync, config: AppConfig) {
     resolveClipFile,
     insertDirectEpisode,
     userById,
+    emailMayEnter: (email: string) => emailMayEnterRow(db, config, email),
+    emailIsAdmin: (email: string) => emailIsAdminRow(db, config, email),
+    listAccess: (actor: string) => listAccessRows(db, config, actor),
+    addAccess: (actor: string, input: { email: string; admin?: boolean; nota?: string }) => addAllowedEmail(db, config, actor, input),
+    updateAccess: (actor: string, input: { email: string; admin?: boolean; nota?: string }) => updateAllowedEmail(db, config, actor, input),
+    removeAccess: (actor: string, email: string) => removeAllowedEmail(db, config, actor, email),
   };
 }
 

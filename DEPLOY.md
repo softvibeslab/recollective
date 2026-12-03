@@ -10,7 +10,7 @@ La arquitectura y el stack están resumidos abajo y con más detalle en [docs/ar
 
 El navegador habla con Caddy en el 443. Caddy exige HTTP Basic (salvo las excepciones de más abajo), añade los encabezados de privacidad y hace de proxy a `127.0.0.1:3333`. Docker publica ahí el puerto 3000 del contenedor. Dentro corre Next.js en un solo proceso, con SQLite (`node:sqlite`) y ffmpeg. El volumen `radio_data` es `/data`: la base, los MP3 y los clips.
 
-Hermes y el script del productor no usan la contraseña de Caddy. Entran por las rutas exentas, con Bearer o con una URL firmada. La cuenta humana entra con la contraseña de Caddy y después con Google; el correo tiene que estar en `ALLOWED_EMAILS`.
+Hermes y el script del productor no usan la contraseña de Caddy. Entran por las rutas exentas, con Bearer o con una URL firmada. La cuenta humana entra con la contraseña de Caddy y después con Google; el correo tiene que estar en la unión de `ALLOWED_EMAILS` / `ADMIN_EMAILS` y la lista que se edita en `/admin`.
 
 ## Requisitos del VPS
 
@@ -90,8 +90,8 @@ Las que van en el `.env` del servidor están en [`.env.example`](.env.example), 
 | Variable | Obligatoria en producción | Valor esperado | Dónde | Qué hace |
 | --- | --- | --- | --- | --- |
 | `AUTH_MODE` | Sí | `google` | `.env` del contenedor | Login. `mock` deja entrar sin Google y en producción se apaga. |
-| `ALLOWED_EMAILS` | Sí | `agenticosvibes@gmail.com` | `.env` | Allowlist. Otro correo no recibe sesión. |
-| `ADMIN_EMAILS` | Sí | `agenticosvibes@gmail.com` | `.env` | Quién ve `/admin`. |
+| `ALLOWED_EMAILS` | Sí | `agenticosvibes@gmail.com` | `.env` | Semilla y respaldo de quien puede entrar. No hace falta editarla para sumar a alguien: eso se hace en `/admin` y queda en la base. Un correo que siga aquí entra aunque no esté en la tabla. |
+| `ADMIN_EMAILS` | Sí | `agenticosvibes@gmail.com` | `.env` | Semilla y respaldo de quien ve `/admin`. El rol también se puede dar en el panel. Un correo que siga aquí es admin aunque la fila diga que no, y ese rol no se le quita desde el panel. |
 | `APP_SECRET` | Sí | Una cadena larga, distinta del valor de desarrollo | `.env` | Firma la cookie, el state de OAuth y las URLs de medios. Cifra los tokens de YouTube. No uses `dev-only-change-me`. |
 | `PUBLIC_URL` | Sí | `https://radio.softvibes.cloud` | `.env` | Origen canónico, cookie `Secure` y redirects de OAuth. Sin barra final. |
 | `DATA_DIR` | Sí | `/data` | `.env` | Base y audio. En local, `./data`. Tiene que coincidir con el volumen. |
@@ -279,7 +279,7 @@ curl -fsS -u 'USUARIO:CONTRASEÑA' https://radio.softvibes.cloud/login | grep -F
 Tiene que imprimir la línea del enlace. En el navegador, el mismo usuario abre `/login`, entra al candado y pulsa «Entrar con Google».
 
 - La cuenta `agenticosvibes@gmail.com` termina en la estación.
-- Otra cuenta de Google termina en `/login?error=lista`, con el aviso de que no está en la lista, y un intento de abrir `/` la devuelve al login. El candado deja pasar a quien tenga la contraseña; quien no deja entrar es la allowlist.
+- Otra cuenta de Google termina en `/login?error=lista`, con el aviso de que no está en la lista, y un intento de abrir `/` la devuelve al login. El candado deja pasar a quien tenga la contraseña; quien no deja entrar es la allowlist (entorno ∪ base).
 
 Comprueba también que las excepciones no piden el candado y que no sueltan la app:
 
@@ -298,7 +298,7 @@ Cada matcher acepta solo el método y la ruta que el código usa. El resto, incl
 
 | Excepción | Matcher | Por qué está fuera | Qué la sigue protegiendo |
 | --- | --- | --- | --- |
-| Login Google | `GET /api/auth/callback` | Google devuelve el navegador con un navigation cross-site. Esa vuelta a menudo no trae el `Authorization` que el usuario ya escribió en Caddy. Si el candado la frena, el código no se cambia y no se crea la cookie. `/api/auth/google` se queda dentro: es un enlace same-origin desde `/login`, y el navegador ya pasó el candado. | State HMAC de 10 minutos. El correo tiene que estar en `ALLOWED_EMAILS`. Sin eso hay redirect a `/login?error=lista` o `error=estado`, sin sesión. |
+| Login Google | `GET /api/auth/callback` | Google devuelve el navegador con un navigation cross-site. Esa vuelta a menudo no trae el `Authorization` que el usuario ya escribió en Caddy. Si el candado la frena, el código no se cambia y no se crea la cookie. `/api/auth/google` se queda dentro: es un enlace same-origin desde `/login`, y el navegador ya pasó el candado. | State HMAC de 10 minutos. El correo tiene que estar en la unión del entorno y la base. Sin eso hay redirect a `/login?error=lista` o `error=estado`, sin sesión. |
 | YouTube | `GET /api/youtube/callback` | La misma vuelta desde Google, disparada desde Perfil. `/api/youtube/connect`, `disconnect`, `playlists` y `write` se quedan dentro: los llama la página con la sesión. | State firmado con `uid`. Los tokens se guardan cifrados. |
 | Salud | `GET` y `HEAD /api/health` | La comprobación pública y un monitor no tienen la contraseña humana. El healthcheck de Docker no pasa por Caddy: pega al puerto 3000 dentro del contenedor. | El JSON dice `ok`, el nombre del servicio y el modo de auth, YouTube, reconocimiento y voz. No lleva correos, llaves ni tokens. |
 | PWA | `GET` y `HEAD` de `/manifest.webmanifest`, `/sw.js`, `/icons/icon-192.png`, `/icons/icon-512.png` | `src/app/layout.tsx` enlaza el manifest y el icono de 192. El manifest exige también el de 512 para que Chrome la considere instalable. `RadioProvider` registra `/sw.js`. El service worker, al instalarse, precarga el manifest y el icono de 192, y las notificaciones usan ese icono. Esas peticiones las hace el navegador o el worker sin el encabezado de Basic. `public/silence.mp3` no entra: solo lo lee el proceso, como tono de respaldo. | Son cuatro archivos estáticos, sin datos de la cuenta. `start_url` (`/`) sigue detrás del candado. |
@@ -314,17 +314,33 @@ Cada matcher acepta solo el método y la ruta que el código usa. El resto, incl
 - **`/api/events`.** Es el SSE de la campana, con cookie de sesión, abierto desde una página que ya pasó el candado. Un `EventSource` same-origin manda esa credencial. Sacarlo del candado permitiría usar una cookie robada sin la contraseña de Caddy.
 - **`robots.txt`.** Detrás del candado. Quien no tiene la contraseña recibe 401 con `X-Robots-Tag: noindex, nofollow`. Quien la tiene, ve `Disallow: /`.
 
+## Panel de accesos
+
+`/admin` lista los correos, deja agregar, cambiar el rol de admin o la nota, y quitar. También muestra la bitácora (quién, qué correo, cuándo). El enlace sale en Perfil y solo lo ve un admin. La ruta y `GET`/`POST`/`PATCH`/`DELETE /api/admin/accesos` no están en las excepciones de Caddy: siguen detrás del candado, igual que el resto de la sesión. No hace falta tocar `deploy/Caddyfile.snippet`.
+
+No hay variables nuevas. `ALLOWED_EMAILS` y `ADMIN_EMAILS` siguen en el `.env`.
+
+Al arrancar, `db.exec` del esquema crea `allowed_emails` y `access_audit` si no existen (`CREATE TABLE IF NOT EXISTS`). No borra filas viejas. En el mismo arranque se siembran los correos del entorno con `INSERT OR IGNORE`: si la fila ya existe, no se toca la nota ni el rol. La semilla no escribe la bitácora. Repetir el arranque no duplica.
+
+Esa copia no es la autorización. En cada login, en cada sesión y en cada Bearer se une el entorno vivo con la tabla. Por eso un correo que sigue en el `.env` entra aunque alguien borre la fila, y el panel ni siquiera ofrece quitarlo: se muestra como «del .env». Un admin del `.env` no puede dejar de serlo desde el panel. Cambiar el `.env` sigue exigiendo recrear el contenedor; cambiar la tabla no.
+
+Un admin no puede quitarse su propio correo ni bajarse el rol. Tampoco se puede dejar la radio sin ningún admin. Los correos se guardan en minúsculas, sin espacios, y un duplicado se rechaza.
+
+Al quitar un correo se borran sus filas de `sessions`. La cookie firma un id que ya no está, así que la siguiente petición de la API responde 401. Además, `userBySession` vuelve a mirar la unión y, si el correo ya no está, borra las sesiones que quedaran. El stream de avisos (`/api/events`) lo revisa cada pocos segundos y manda al login. El vínculo MCP de ese correo deja de autenticar hasta que se vuelva a agregar; el hash del token no se borra, así que al reponer el correo el mismo Bearer sirve otra vez. La ficha del usuario (episodios, perfil) se conserva.
+
+Las mutaciones pasan por `authed`: cookie de sesión y el mismo chequeo de `Origin` que el resto de la API (`PUBLIC_URL`, o localhost). La cookie es `SameSite=Lax`. No se suma un token CSRF aparte.
+
 ## Actualizar
 
 Desde el directorio del compose, con el `.env` que ya está. No lo regeneres encima del que tiene los secretos.
 
 1. Respalda el volumen (sección siguiente). No podes imágenes hasta aceptar la versión nueva: la anterior es el camino de vuelta.
 2. Anota la imagen que está corriendo: `docker compose images radio`.
-3. `git fetch` y deja el árbol en el commit que toca. El `.env` no está en git y se conserva.
-4. `docker compose up -d --build`.
-5. `curl -fsS http://127.0.0.1:3333/api/health` y, en el navegador, un login de la cuenta permitida.
+3. `git fetch` y deja el árbol en el commit que toca. En el servidor eso es `git pull` de la rama que ya está desplegada. El `.env` no está en git y se conserva. Este panel no pide variables nuevas ni un cambio de Caddy.
+4. `docker compose up -d --build`. Sigue publicado en `127.0.0.1:3333` (`RADIO_HOST_PORT`). Al primer arranque se crean las tablas de accesos sobre la SQLite que ya está en el volumen y se siembran los correos del `.env`.
+5. `curl -fsS http://127.0.0.1:3333/api/health` y, en el navegador, un login de la cuenta permitida. Con esa cuenta admin, Perfil muestra «Panel de admin».
 
-Si el bloque de Caddy también cambió, respalda, valida y recarga como en el alta. Un cambio de `RADIO_HOST_PORT` obliga a tocar el `.env` y los `reverse_proxy` del Caddyfile a la vez.
+Si el bloque de Caddy también cambió, respalda, valida y recarga como en el alta. Un cambio de `RADIO_HOST_PORT` obliga a tocar el `.env` y los `reverse_proxy` del Caddyfile a la vez. El panel de accesos no cambia el Caddyfile.
 
 ## Rollback
 
@@ -376,7 +392,7 @@ El snippet no abre un access log propio. No bajes el nivel de log de la app para
 - [ ] `AUTH_MODE=google`, `SEED_DEMO=0`, `MOCK_HERMES_AUTOREPLY=0`.
 - [ ] `APP_SECRET` es largo y no es `dev-only-change-me`.
 - [ ] `PUBLIC_URL=https://radio.softvibes.cloud`.
-- [ ] `ALLOWED_EMAILS` y `ADMIN_EMAILS` son solo `agenticosvibes@gmail.com`.
+- [ ] `ALLOWED_EMAILS` y `ADMIN_EMAILS` incluyen `agenticosvibes@gmail.com`. Esas listas son la semilla y el respaldo. Otras cuentas se agregan en `/admin`, no hace falta recrear el contenedor para eso.
 - [ ] El cliente OAuth tiene exactamente los dos callbacks de arriba, y el secreto solo está en el `.env` del servidor.
 - [ ] `DATA_DIR=/data` y el volumen no monta nada de Hermes.
 - [ ] El puerto publicado es `127.0.0.1:3333`, no `0.0.0.0`.

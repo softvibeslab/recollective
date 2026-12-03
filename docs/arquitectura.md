@@ -35,7 +35,7 @@ Google OAuth        --->  el navegador vuelve a /api/auth/callback y /api/youtub
 
 1. **Caddy HTTP Basic**, activo para todo el sitio salvo las excepciones de [DEPLOY.md](../DEPLOY.md). Usuario y hash: `RADIO_BASIC_USER` y `RADIO_BASIC_HASH` en el entorno de Caddy.
 2. **Google OAuth** con `AUTH_MODE=google`. La sesión es la cookie `radio_sess` (HttpOnly, SameSite=Lax, Secure cuando `PUBLIC_URL` es https).
-3. **Allowlist** `ALLOWED_EMAILS`. Un correo que no esté ahí vuelve a `/login?error=lista` y no recibe sesión.
+3. **Allowlist.** La unión de `ALLOWED_EMAILS` y `ADMIN_EMAILS` con la tabla `allowed_emails`. Un correo que no esté en ninguna de las dos vuelve a `/login?error=lista` y no recibe sesión. El panel `/admin` edita la tabla; los del entorno no se pueden borrar ahí. Cada petición de sesión o Bearer vuelve a mirar la unión, así que quitar un correo corta el acceso sin reiniciar.
 4. **Bearer MCP** para Hermes y para el script del productor. El token en claro se muestra una vez en Perfil.
 5. **URLs firmadas** de corta vida para el clip que Hermes tiene que oír, y un token de un solo uso para el `PUT` del MP3.
 

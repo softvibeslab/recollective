@@ -14,7 +14,7 @@ npm run dev
 
 Abre http://localhost:3000 y entra con `agenticosvibes@gmail.com`. El modo demo (`AUTH_MODE=mock`, `SEED_DEMO=1`) crea episodios de ejemplo, un guion de la tarde y una playlist. YouTube, el identificador de canciones y la voz usan adaptadores simulados. Si defines las llaves y cambias el modo, entran los adaptadores reales sin tocar el resto.
 
-`npm test` cubre el orquestador del guion, las herramientas MCP (incluida la publicación con el markdown) y el tope de caracteres de la voz.
+`npm test` cubre el orquestador del guion, las herramientas MCP (incluida la publicación con el markdown), el tope de caracteres de la voz y la lista de correos (entorno ∪ base, CRUD y cierre de sesión).
 
 ## Qué se ve
 
@@ -25,13 +25,13 @@ Abre http://localhost:3000 y entra con `agenticosvibes@gmail.com`. El modo demo 
 - ¿Qué suena?: consentimiento, micrófono (o un clip demo), datos mientras esperas, respuesta y siguiente paso.
 - Perfil: vínculo MCP (el token se muestra una vez), YouTube de solo lectura y, aparte, el permiso opcional para guardar en una playlist.
 - Avisos dentro de la app y Web Push si hay llaves VAPID. Horario silencioso; la respuesta que acabas de pedir sí se avisa.
-- Admin: consumo de voz del día y del mes, topes y frecuencia de los segmentos en vivo.
+- Admin (`/admin`, solo si tu correo es admin): quién puede entrar, bitácora de altas y bajas, y el consumo de voz del día y del mes, con topes y frecuencia de los segmentos en vivo. El enlace está en Perfil.
 
 ## Privacidad
 
 Los episodios pueden traer calendario, correo y tareas.
 
-- Cada audio, cada nota y cada ruta de la API exige sesión y el correo en `ALLOWED_EMAILS`.
+- Cada audio, cada nota y cada ruta de la API exige sesión. El correo tiene que estar en la unión de `ALLOWED_EMAILS` / `ADMIN_EMAILS` y la tabla que edita `/admin`. Quitar un correo cierra su sesión: la siguiente petición ya no entra. Un Bearer de ese correo también deja de servir hasta que vuelva a la lista.
 - El MP3 se sirve con la sesión (peticiones con rango) o con una URL firmada de pocos minutos para el clip que Hermes tiene que oír. No hay archivos estáticos públicos.
 - `robots.txt` hace `Disallow: /` y las respuestas llevan `X-Robots-Tag: noindex`.
 - Los tokens de YouTube se guardan cifrados. El token de AgenticOS solo se guarda como hash.
@@ -49,7 +49,15 @@ Al lado va el mismo nombre con `.md`. Ese texto se guarda y se muestra como nota
 
 La voz de esos programas se hace fuera de esta webapp: ElevenLabs `eleven_multilingual_v2`, host `sSlm9eNqjTlGiLUgO8tJ`, co-host `FXGrCtY3PEyfqczBAlqm`, y luego `ffmpeg -filter:a atempo=1.3`. Si ElevenLabs no está, el respaldo es edge-tts `es-MX-JorgeNeural` / `es-MX-DaliaNeural`. Esos IDs no son secretos; están en `config/.env.example`.
 
-Los segmentos de la estación en vivo que genere esta app comparten un presupuesto mensual de caracteres, un tope por día y límites de duración y frecuencia. Se ven en `/admin`.
+Los segmentos de la estación en vivo que genere esta app comparten un presupuesto mensual de caracteres, un tope por día y límites de duración y frecuencia. Se ven en `/admin`, junto con la lista de correos.
+
+## Quién entra
+
+`ALLOWED_EMAILS` y `ADMIN_EMAILS` siguen en el entorno. Al arrancar se copian a la tabla `allowed_emails` solo si esa fila no existe. La copia no se reescribe: una nota o un rol que ya guardaste se quedan. Lo que autoriza cada petición es la unión del entorno, leído en ese momento, y la tabla. Un correo del entorno no se puede quitar en el panel y, si es admin por `ADMIN_EMAILS`, tampoco se le puede bajar el rol ahí.
+
+En `/admin` un admin agrega un correo (minúsculas, sin espacios, sin duplicados), le pone nota o rol, o lo quita. La bitácora muestra quién lo hizo y cuándo. Quitar cierra las sesiones de ese correo. No se puede uno quitarse a sí mismo ni dejar la radio sin admin.
+
+En el VPS no hay variables nuevas ni cambio de Caddy. Desde el directorio del compose: `git pull` de la rama desplegada y `docker compose up -d --build`. El sitio sigue en el puerto 3333. El detalle está en [DEPLOY.md](DEPLOY.md).
 
 ## Publicar por MCP
 
